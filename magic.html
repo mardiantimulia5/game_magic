@@ -1,0 +1,1899 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSS MAGIC LAB – Laboratorium Kode Ajaib</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --pink-primary: #ff6b9e;
+            --pink-soft: #ffc2d1;
+            --pink-bg: #fff0f5;
+            --purple-deep: #3c096c;
+            --purple-magic: #7b2cbf;
+            --purple-glow: #c77dff;
+            --white-pure: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background: radial-gradient(circle at top left, #ffe5ec, #f3d5ff 50%, #e0aaff 100%);
+            color: var(--purple-deep);
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        .font-code {
+            font-family: 'Fira Code', monospace;
+            user-select: text;
+        }
+
+        /* Magical Glow & Animations */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-8px) rotate(2deg); }
+        }
+
+        @keyframes wobblePotion {
+            0%, 100% { transform: rotate(-3deg) scale(1); }
+            50% { transform: rotate(3deg) scale(1.04); }
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 15px rgba(199, 125, 255, 0.5), 0 0 30px rgba(255, 107, 158, 0.3); }
+            50% { box-shadow: 0 0 28px rgba(199, 125, 255, 0.9), 0 0 45px rgba(255, 107, 158, 0.6); }
+        }
+
+        @keyframes bubbleRise {
+            0% { transform: translateY(0) scale(0.6); opacity: 0; }
+            40% { opacity: 0.9; }
+            100% { transform: translateY(-45px) scale(1.2); opacity: 0; }
+        }
+
+        @keyframes sparkleSpin {
+            0% { transform: scale(0.8) rotate(0deg); opacity: 0.7; }
+            50% { transform: scale(1.2) rotate(180deg); opacity: 1; }
+            100% { transform: scale(0.8) rotate(360deg); opacity: 0.7; }
+        }
+
+        .animate-float {
+            animation: floatSlow 3.5s ease-in-out infinite;
+        }
+
+        .potion-card {
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(8px);
+        }
+
+        .potion-card:hover:not(.solved) {
+            transform: translateY(-8px) scale(1.03);
+            box-shadow: 0 15px 30px rgba(123, 44, 191, 0.25);
+            border-color: #ff6b9e;
+        }
+
+        .potion-card:hover:not(.solved) .potion-svg {
+            animation: wobblePotion 0.8s ease-in-out infinite;
+        }
+
+        .potion-card.solved {
+            background: linear-gradient(135deg, #f3e8ff, #ffe5ec);
+            border-color: #9d4edd;
+        }
+
+        .cauldron-ready {
+            animation: pulseGlow 2s infinite;
+            cursor: pointer;
+        }
+
+        .bubble {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.7);
+            animation: bubbleRise 2.2s infinite ease-in;
+            pointer-events: none;
+        }
+
+        .magic-btn {
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 4px 0 #5a189a;
+        }
+
+        .magic-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            filter: brightness(1.06);
+        }
+
+        .magic-btn:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #5a189a;
+        }
+
+        .pink-btn {
+            background: linear-gradient(135deg, #ff6b9e, #ff477e);
+            box-shadow: 0 4px 0 #c9184a;
+        }
+
+        .pink-btn:active:not(:disabled) {
+            box-shadow: 0 1px 0 #c9184a;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f8edeb;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #c77dff;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #9d4edd;
+        }
+
+        /* Background floating sparkles */
+        .bg-particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 0;
+            animation: sparkleSpin 6s infinite linear;
+        }
+    </style>
+</head>
+<body class="relative flex flex-col justify-between">
+
+    <!-- Dekorasi Partikel Latar Belakang -->
+    <div id="bg-decorations" class="fixed inset-0 pointer-events-none overflow-hidden z-0"></div>
+
+    <!-- ========================================== -->
+    <!-- LAYAR MULAI (START SCREEN)                 -->
+    <!-- ========================================== -->
+    <section id="start-screen" class="relative z-10 flex flex-col items-center justify-center min-h-screen px-4 py-8 text-center">
+        <div class="max-w-2xl w-full bg-white/90 backdrop-blur-md rounded-3xl p-6 sm:p-10 border-4 border-pink-300 shadow-2xl">
+            <!-- Ikon Ilmuwan & Ramuan -->
+            <div class="flex justify-center items-center gap-3 mb-4 animate-float">
+                <span class="text-5xl sm:text-6xl">🧪</span>
+                <span class="text-6xl sm:text-7xl">🧙‍♀️</span>
+                <span class="text-5xl sm:text-6xl">✨</span>
+            </div>
+
+            <div class="inline-block px-4 py-1 rounded-full bg-purple-100 text-purple-700 font-semibold text-xs sm:text-sm mb-3 border border-purple-300">
+                EDUKASI WEB INTERAKTIF • 5 LEVEL TANTANGAN
+            </div>
+
+            <h1 class="text-3xl sm:text-5xl font-bold bg-gradient-to-r from-pink-500 via-purple-600 to-indigo-600 bg-clip-text text-transparent mb-2 leading-tight">
+                CSS MAGIC LAB
+            </h1>
+            <h2 class="text-lg sm:text-2xl font-semibold text-purple-800 mb-4">
+                Laboratorium Kode Ajaib
+            </h2>
+
+            <p class="text-sm sm:text-base text-purple-900/80 mb-6 leading-relaxed max-w-lg mx-auto">
+                Selamat datang, Ilmuwan Muda! Racik ramuan legendaris dengan menguasai mantra <strong>CSS (Cascading Style Sheets)</strong>. Selesaikan 3 botol tantangan di setiap level dan taklukkan Ujian Kuali Ajaib!
+            </p>
+
+            <!-- Ringkasan 5 Level -->
+            <div class="grid grid-cols-1 sm:grid-cols-5 gap-2 mb-8 text-xs">
+                <div class="bg-pink-50 border border-pink-200 rounded-2xl p-2.5">
+                    <div class="font-bold text-pink-600">Level 1</div>
+                    <div class="text-purple-800">Mengenal CSS</div>
+                </div>
+                <div class="bg-purple-50 border border-purple-200 rounded-2xl p-2.5">
+                    <div class="font-bold text-purple-600">Level 2</div>
+                    <div class="text-purple-800">Cocokkan Kode</div>
+                </div>
+                <div class="bg-pink-50 border border-pink-200 rounded-2xl p-2.5">
+                    <div class="font-bold text-pink-600">Level 3</div>
+                    <div class="text-purple-800">Perbaiki Kode</div>
+                </div>
+                <div class="bg-purple-50 border border-purple-200 rounded-2xl p-2.5">
+                    <div class="font-bold text-purple-600">Level 4</div>
+                    <div class="text-purple-800">Buat Tampilan</div>
+                </div>
+                <div class="bg-pink-50 border border-pink-200 rounded-2xl p-2.5">
+                    <div class="font-bold text-pink-600">Level 5</div>
+                    <div class="text-purple-800">Ujian Akhir Lab</div>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3 justify-center items-center">
+                <button onclick="startGame()" class="magic-btn pink-btn text-white font-bold text-lg px-8 py-3.5 rounded-2xl w-full sm:w-auto flex items-center justify-center gap-2 cursor-pointer">
+                    <span>🚀</span> Mulai Eksperimen
+                </button>
+                <button onclick="openGuideModal('intro')" class="magic-btn bg-purple-600 text-white font-semibold text-base px-6 py-3.5 rounded-2xl w-full sm:w-auto flex items-center justify-center gap-2 cursor-pointer">
+                    <span>📖</span> Buku Mantra CSS (Petunjuk)
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- LAYAR UTAMA LABORATORIUM (GAMEPLAY)        -->
+    <!-- ========================================== -->
+    <main id="game-screen" class="hidden relative z-10 flex-col min-h-screen max-w-6xl w-full mx-auto px-3 sm:px-6 py-4">
+        
+        <!-- Top Navigation & Status Bar -->
+        <header class="bg-white/90 backdrop-blur-md rounded-3xl p-3 sm:p-4 border-2 border-purple-200 shadow-lg mb-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <!-- Brand & Level Badge -->
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-pink-500 to-purple-600 flex items-center justify-center text-2xl text-white shadow-md">
+                        🧪
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-base sm:text-lg text-purple-900 leading-none">CSS MAGIC LAB</h1>
+                        <p id="header-level-title" class="text-xs sm:text-sm font-medium text-pink-600 mt-1">Level 1: Mengenal CSS</p>
+                    </div>
+                </div>
+
+                <!-- Skor & Progres Level -->
+                <div class="flex items-center gap-2 sm:gap-4">
+                    <div class="bg-pink-50 border border-pink-200 px-3 sm:px-4 py-1.5 rounded-2xl text-center">
+                        <span class="text-[11px] uppercase tracking-wider text-pink-500 font-bold block">Skor Ajaib</span>
+                        <span id="score-display" class="text-base sm:text-xl font-bold text-purple-900">0</span>
+                    </div>
+
+                    <div class="bg-purple-50 border border-purple-200 px-3 sm:px-4 py-1.5 rounded-2xl">
+                        <span class="text-[11px] uppercase tracking-wider text-purple-500 font-bold block mb-1">Progres Level</span>
+                        <div id="level-dots" class="flex items-center gap-1.5">
+                            <!-- Diisi otomatis oleh JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tombol Kontrol Cepat -->
+                <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+                    <button onclick="openGuideModal()" class="magic-btn bg-purple-600 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer" title="Buka Buku Materi & Petunjuk">
+                        <span>📖</span> Petunjuk & Materi
+                    </button>
+                    <button onclick="confirmRestartLevel()" class="magic-btn bg-pink-500 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer" title="Ulangi Level Ini">
+                        <span>🔄</span> Ulangi
+                    </button>
+                    <button onclick="toggleSound()" id="sound-btn" class="bg-purple-100 hover:bg-purple-200 text-purple-800 text-sm font-bold p-2 rounded-xl border border-purple-300 cursor-pointer" title="Suara Efek">
+                        🔊
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Area Meja Laboratorium -->
+        <div class="flex-1 flex flex-col justify-between gap-4">
+            
+            <!-- Banner Misi Level -->
+            <div class="bg-gradient-to-r from-purple-700 via-purple-600 to-pink-500 text-white rounded-3xl p-4 sm:p-5 shadow-lg relative overflow-hidden">
+                <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <span class="inline-block bg-white/20 text-white text-xs font-bold px-3 py-1 rounded-full mb-1">
+                            MISI LABORATORIUM
+                        </span>
+                        <h2 id="mission-heading" class="text-lg sm:text-2xl font-bold">Kumpulkan 3 Bahan Ramuan CSS!</h2>
+                        <p id="mission-desc" class="text-xs sm:text-sm text-pink-100 mt-0.5">
+                            Klik setiap botol ramuan di bawah ini, pecahkan teka-teki CSS-nya, lalu campurkan di Kuali Ajaib!
+                        </p>
+                    </div>
+                    <div class="bg-white/15 backdrop-blur-sm border border-white/30 rounded-2xl px-4 py-2.5 text-center shrink-0">
+                        <div class="text-xs text-pink-100">Bahan Terkumpul</div>
+                        <div id="ingredients-counter" class="text-2xl font-bold">0 / 3</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rak 3 Botol Ramuan -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 my-1" id="potions-grid">
+                <!-- Kartu 3 Botol Ramuan akan di-render oleh JavaScript -->
+            </div>
+
+            <!-- Meja Kuali Ajaib (Cauldron) & Slot Bahan -->
+            <div class="bg-white/90 backdrop-blur-md rounded-3xl p-4 sm:p-6 border-2 border-pink-300 shadow-xl">
+                <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+                    
+                    <!-- Slot 3 Bahan Terkumpul -->
+                    <div class="flex-1 w-full">
+                        <h3 class="text-sm font-bold text-purple-800 uppercase tracking-wide mb-2 flex items-center gap-1.5">
+                            <span>✨</span> Bahan Ramuan di Meja Racik:
+                        </h3>
+                        <div class="grid grid-cols-3 gap-2 sm:gap-3" id="collected-slots">
+                            <!-- Slot 1, 2, 3 -->
+                        </div>
+                    </div>
+
+                    <!-- Tombol Kuali Meracik Ramuan -->
+                    <div class="w-full md:w-auto flex flex-col items-center">
+                        <button id="brew-btn" onclick="openLevelQuiz()" disabled class="w-full md:w-64 py-4 px-6 rounded-3xl font-bold text-base sm:text-lg flex flex-col items-center justify-center gap-1 transition-all border-2 border-purple-300 bg-gray-200 text-gray-500 cursor-not-allowed">
+                            <span class="text-3xl" id="cauldron-icon">⚗️</span>
+                            <span id="brew-btn-text">Kumpulkan 3 Bahan</span>
+                            <span id="brew-btn-sub" class="text-xs font-normal">Selesaikan semua botol dahulu</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- MODAL TANTANGAN BOTOL RAMUAN               -->
+    <!-- ========================================== -->
+    <div id="challenge-modal" class="hidden fixed inset-0 z-40 bg-purple-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-3xl w-full border-4 border-pink-400 shadow-2xl overflow-hidden my-auto animate-fadeIn">
+            <!-- Header Modal Tantangan -->
+            <div class="bg-gradient-to-r from-pink-500 to-purple-600 p-4 sm:p-5 text-white flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <span id="modal-potion-emoji" class="text-3xl bg-white/20 p-2 rounded-2xl">🧪</span>
+                    <div>
+                        <span id="modal-potion-badge" class="text-xs bg-white/25 px-2.5 py-0.5 rounded-full font-semibold">Botol #1</span>
+                        <h3 id="modal-potion-title" class="text-lg sm:text-xl font-bold mt-0.5">Judul Tantangan</h3>
+                    </div>
+                </div>
+                <button onclick="closeChallengeModal()" class="bg-white/20 hover:bg-white/35 text-white w-9 h-9 rounded-full font-bold flex items-center justify-center cursor-pointer">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Isi Tantangan Dinamis -->
+            <div id="challenge-body" class="p-4 sm:p-6 max-h-[75vh] overflow-y-auto">
+                <!-- Konten soal interaktif di-render oleh JS -->
+            </div>
+
+            <!-- Feedback Banner dalam Modal -->
+            <div id="challenge-feedback" class="hidden mx-4 sm:mx-6 mb-4 p-3.5 rounded-2xl text-sm font-medium"></div>
+
+            <!-- Footer Modal -->
+            <div class="bg-purple-50 px-4 sm:px-6 py-3.5 border-t border-purple-100 flex flex-wrap items-center justify-between gap-2">
+                <button onclick="openGuideModal()" class="text-purple-700 hover:text-purple-900 font-semibold text-xs sm:text-sm flex items-center gap-1 cursor-pointer">
+                    <span>📖</span> Lihat Buku Mantra CSS
+                </button>
+                <div class="flex items-center gap-2">
+                    <button onclick="closeChallengeModal()" class="px-4 py-2 rounded-xl bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold text-sm cursor-pointer">
+                        Tutup
+                    </button>
+                    <button id="submit-challenge-btn" onclick="checkCurrentChallenge()" class="magic-btn pink-btn text-white font-bold px-6 py-2 rounded-xl text-sm cursor-pointer">
+                        ✨ Racik Bahan Ini
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL PERTANYAAN AKHIR LEVEL (KUIS WAJIB)  -->
+    <!-- ========================================== -->
+    <div id="quiz-modal" class="hidden fixed inset-0 z-40 bg-purple-950/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-2xl w-full border-4 border-purple-500 shadow-2xl overflow-hidden my-auto">
+            <div class="bg-gradient-to-r from-purple-700 via-purple-600 to-pink-500 p-5 text-white text-center relative">
+                <div class="text-4xl mb-1 animate-bounce">🔮</div>
+                <span class="inline-block bg-white/20 text-xs font-bold px-3 py-1 rounded-full mb-1">
+                    UJIAN KUALI AJAIB • SYARAT BUKA LEVEL
+                </span>
+                <h3 id="quiz-level-heading" class="text-xl sm:text-2xl font-bold">Pertanyaan Evaluasi Level 1</h3>
+            </div>
+
+            <div class="p-5 sm:p-6">
+                <p class="text-xs sm:text-sm text-purple-600 font-semibold mb-2 text-center">
+                    Jawab pertanyaan materi CSS berikut dengan benar untuk menyempurnakan ramuan dan membuka level berikutnya!
+                </p>
+
+                <div class="bg-pink-50 border-2 border-pink-200 rounded-2xl p-4 mb-5">
+                    <p id="quiz-question-text" class="text-base sm:text-lg font-bold text-purple-950 leading-snug">
+                        Pertanyaan akan muncul di sini...
+                    </p>
+                </div>
+
+                <!-- Pilihan Jawaban Kuis -->
+                <div id="quiz-options-list" class="space-y-2.5">
+                    <!-- Opsi A, B, C, D -->
+                </div>
+
+                <!-- Feedback Kuis -->
+                <div id="quiz-feedback" class="hidden mt-4 p-4 rounded-2xl text-sm font-medium"></div>
+            </div>
+
+            <div class="bg-purple-50 px-5 py-4 border-t border-purple-100 flex justify-between items-center">
+                <button onclick="closeQuizModal()" class="text-gray-600 hover:text-gray-800 font-semibold text-sm cursor-pointer">
+                    ← Kembali ke Lab
+                </button>
+                <div class="flex gap-2">
+                    <button id="quiz-retry-btn" onclick="resetQuizSelection()" class="hidden magic-btn bg-pink-500 text-white font-bold px-5 py-2.5 rounded-xl text-sm cursor-pointer">
+                        🔄 Coba Kembali
+                    </button>
+                    <button id="quiz-submit-btn" onclick="submitLevelQuiz()" class="magic-btn bg-purple-600 text-white font-bold px-6 py-2.5 rounded-xl text-sm cursor-pointer">
+                        ⚡ Kunci Jawaban
+                    </button>
+                    <button id="quiz-next-btn" onclick="proceedAfterQuiz()" class="hidden magic-btn pink-btn text-white font-bold px-6 py-2.5 rounded-xl text-sm cursor-pointer">
+                        Lanjutkan ke Level Berikutnya ➔
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL BUKU MANTRA / PETUNJUK MATERI CSS    -->
+    <!-- ========================================== -->
+    <div id="guide-modal" class="hidden fixed inset-0 z-50 bg-purple-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col border-4 border-purple-400 shadow-2xl overflow-hidden">
+            <!-- Header Buku Mantra -->
+            <div class="bg-gradient-to-r from-purple-800 to-pink-600 p-4 sm:p-5 text-white flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-3xl">📖</span>
+                    <div>
+                        <h3 class="text-lg sm:text-xl font-bold">Buku Mantra & Petunjuk CSS</h3>
+                        <p class="text-xs text-pink-100">Panduan lengkap materi CSS untuk meracik ramuan di laboratorium</p>
+                    </div>
+                </div>
+                <button onclick="closeGuideModal()" class="bg-white/20 hover:bg-white/30 w-9 h-9 rounded-full font-bold flex items-center justify-center cursor-pointer">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Tab Navigasi Materi -->
+            <div class="bg-purple-50 px-3 py-2.5 border-b border-purple-200 flex gap-2 overflow-x-auto shrink-0" id="guide-tabs">
+                <button onclick="switchGuideTab('cara-main')" data-tab="cara-main" class="guide-tab px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-purple-600 text-white cursor-pointer">
+                    🎮 Cara Bermain
+                </button>
+                <button onclick="switchGuideTab('dasar')" data-tab="dasar" class="guide-tab px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-white text-purple-800 border border-purple-200 cursor-pointer">
+                    1. Pengertian & Fungsi
+                </button>
+                <button onclick="switchGuideTab('jenis')" data-tab="jenis" class="guide-tab px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-white text-purple-800 border border-purple-200 cursor-pointer">
+                    2. Jenis CSS
+                </button>
+                <button onclick="switchGuideTab('sintaks')" data-tab="sintaks" class="guide-tab px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-white text-purple-800 border border-purple-200 cursor-pointer">
+                    3. Selector, Property & Value
+                </button>
+                <button onclick="switchGuideTab('properti')" data-tab="properti" class="guide-tab px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-white text-purple-800 border border-purple-200 cursor-pointer">
+                    4. Properti Styling & Box Model
+                </button>
+            </div>
+
+            <!-- Konten Materi -->
+            <div id="guide-content" class="p-4 sm:p-6 overflow-y-auto flex-1 text-sm sm:text-base text-purple-950 space-y-4">
+                <!-- Diisi oleh JS -->
+            </div>
+
+            <div class="bg-pink-50 px-5 py-3 border-t border-pink-200 flex justify-end shrink-0">
+                <button onclick="closeGuideModal()" class="magic-btn pink-btn text-white font-bold px-6 py-2 rounded-xl text-sm cursor-pointer">
+                    Mengerti, Kembali ke Lab! ✨
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL KEMENANGAN AKHIR (TAMAT GAME)        -->
+    <!-- ========================================== -->
+    <div id="victory-modal" class="hidden fixed inset-0 z-50 bg-purple-950/85 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full border-4 border-pink-400 p-6 sm:p-8 text-center shadow-2xl">
+            <div class="text-6xl mb-3 animate-bounce">🏆🧪✨</div>
+            <span class="inline-block bg-pink-100 text-pink-600 font-bold text-xs px-3 py-1 rounded-full mb-2">
+                GELAR TERTINGGI TERCAPAI
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-purple-900 mb-2">
+                Grand Master Ilmuwan CSS!
+            </h2>
+            <p class="text-sm sm:text-base text-purple-800/80 mb-5">
+                Luar biasa! Kamu telah berhasil meracik <strong>Ramuan Agung Web</strong> dan menaklukkan seluruh 5 level di Laboratorium Kode Ajaib.
+            </p>
+            <div class="bg-gradient-to-r from-pink-100 to-purple-100 rounded-2xl p-4 mb-6 border-2 border-purple-200">
+                <div class="text-xs uppercase font-bold text-purple-600">Total Skor Akhir</div>
+                <div id="final-score-value" class="text-4xl font-bold text-pink-600 mt-1">0</div>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                <button onclick="restartWholeGame()" class="magic-btn pink-btn text-white font-bold px-6 py-3 rounded-2xl w-full sm:w-auto cursor-pointer">
+                    🔄 Mainkan Ulang dari Level 1
+                </button>
+                <button onclick="openGuideModal('dasar')" class="magic-btn bg-purple-600 text-white font-bold px-6 py-3 rounded-2xl w-full sm:w-auto cursor-pointer">
+                    📖 Ulas Materi CSS
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- KONFIRMASI ULANGI LEVEL (CUSTOM DIALOG)    -->
+    <!-- ========================================== -->
+    <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-purple-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full border-4 border-pink-300 p-6 text-center shadow-2xl">
+            <div class="text-4xl mb-2">🔄</div>
+            <h3 class="text-lg font-bold text-purple-900 mb-1">Ulangi Level Ini?</h3>
+            <p class="text-sm text-purple-700 mb-5">Bahan ramuan yang sudah terkumpul di level ini akan direset ulang.</p>
+            <div class="flex gap-3 justify-center">
+                <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold text-sm cursor-pointer">
+                    Batal
+                </button>
+                <button onclick="executeRestartLevel()" class="magic-btn pink-btn text-white font-bold px-5 py-2 rounded-xl text-sm cursor-pointer">
+                    Ya, Ulangi
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================
+           1. WEB AUDIO API - EFEK SUARA SINTETIS LABORATORIUM AJAIB
+           ========================================================= */
+        let audioCtx = null;
+        let soundEnabled = true;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContext();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                const now = audioCtx.currentTime;
+
+                if (type === 'click') {
+                    // Suara gelembung klik lembut
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.exponentialRampToValueAtTime(780, now + 0.08);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.09);
+                } else if (type === 'success') {
+                    // Suara sparkle ajaib naik (arpeggio)
+                    const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+                    notes.forEach((freq, idx) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, now + idx * 0.07);
+                        gain.gain.setValueAtTime(0.18, now + idx * 0.07);
+                        gain.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.07 + 0.25);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now + idx * 0.07);
+                        osc.stop(now + idx * 0.07 + 0.26);
+                    });
+                } else if (type === 'error') {
+                    // Suara error lembut
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.linearRampToValueAtTime(160, now + 0.22);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.24);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.25);
+                } else if (type === 'levelup') {
+                    // Fanfare kemenangan level
+                    const melody = [523.25, 659.25, 783.99, 1046.50, 987.77, 1046.50];
+                    melody.forEach((freq, i) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(freq, now + i * 0.1);
+                        gain.gain.setValueAtTime(0.2, now + i * 0.1);
+                        gain.gain.exponentialRampToValueAtTime(0.01, now + i * 0.1 + 0.35);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now + i * 0.1);
+                        osc.stop(now + i * 0.1 + 0.36);
+                    });
+                }
+            } catch (e) {
+                // Abaikan jika browser memblokir audio
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-btn').innerText = soundEnabled ? '🔊' : '🔇';
+            if (soundEnabled) playSound('click');
+        }
+
+        /* =========================================================
+           2. DATA MATERI BUKU MANTRA CSS (LENGKAP)
+           ========================================================= */
+        const guideData = {
+            'cara-main': `
+                <div class="bg-pink-50 border-2 border-pink-200 rounded-2xl p-4">
+                    <h4 class="font-bold text-lg text-pink-600 mb-2">🧪 Alur Eksperimen di CSS Magic Lab</h4>
+                    <ol class="list-decimal list-inside space-y-2 text-purple-900">
+                        <li><strong>Pilih Botol Ramuan:</strong> Di setiap level tersedia <strong>3 botol ramuan ajaib</strong>. Klik salah satu botol untuk membuka tantangan CSS.</li>
+                        <li><strong>Selesaikan Tantangan CSS:</strong> Cocokkan kode, perbaiki bug CSS, atau atur tampilan properti CSS hingga sesuai target.</li>
+                        <li><strong>Kumpulkan 3 Bahan:</strong> Setiap tantangan berhasil menghasilkan 1 bahan ramuan dan menambah <strong>+100 Skor</strong>.</li>
+                        <li><strong>Gunakan Kuali Ajaib:</strong> Setelah 3 bahan terkumpul, klik tombol <strong>Racik di Kuali Ajaib</strong> untuk menjawab <strong>Pertanyaan Akhir Level</strong>.</li>
+                        <li><strong>Buka Level Berikutnya:</strong> Kamu wajib menjawab pertanyaan dengan benar untuk membuka level selanjutnya!</li>
+                    </ol>
+                </div>
+            `,
+            'dasar': `
+                <div class="space-y-4">
+                    <div class="bg-purple-50 border border-purple-200 rounded-2xl p-4">
+                        <h4 class="font-bold text-lg text-purple-800 mb-1">✨ Pengertian CSS</h4>
+                        <p><strong>CSS (Cascading Style Sheets)</strong> adalah bahasa desain yang digunakan untuk mengatur tampilan, tata letak (layout), warna, huruf, dan gaya visual dari halaman web yang dibuat dengan HTML.</p>
+                        <p class="mt-2 text-xs bg-white p-2.5 rounded-xl border border-purple-100">
+                            💡 <em>Analogi Lab:</em> Jika <strong>HTML</strong> adalah kerangka tubuh ilmuwan, maka <strong>CSS</strong> adalah jubah ungu, kacamata, dan warna rambutnya!
+                        </p>
+                    </div>
+                    <div class="bg-pink-50 border border-pink-200 rounded-2xl p-4">
+                        <h4 class="font-bold text-lg text-pink-700 mb-2">🪄 Fungsi Utama CSS</h4>
+                        <ul class="list-disc list-inside space-y-1.5">
+                            <li>Mempercantik tampilan halaman web (warna, font, latar belakang, bayangan).</li>
+                            <li>Mengatur tata letak elemen agar responsif di layar HP, tablet, maupun laptop.</li>
+                            <li>Memisahkan konten (HTML) dengan desain (CSS) sehingga kode lebih rapi dan mudah dikelola.</li>
+                            <li>Menghemat waktu karena satu file CSS dapat mengatur banyak halaman HTML sekaligus.</li>
+                        </ul>
+                    </div>
+                </div>
+            `,
+            'jenis': `
+                <div class="space-y-3">
+                    <p class="font-medium text-purple-900">Ada <strong>3 cara</strong> menyisipkan kode CSS ke dalam dokumen HTML:</p>
+                    
+                    <div class="bg-pink-50 border border-pink-200 rounded-2xl p-3.5">
+                        <h4 class="font-bold text-pink-700">1. Inline CSS</h4>
+                        <p class="text-xs sm:text-sm mb-2">Ditulis langsung di dalam atribut <code class="font-code bg-white px-1.5 py-0.5 rounded">style=""</code> pada tag HTML tertentu.</p>
+                        <pre class="font-code text-xs bg-purple-950 text-pink-200 p-3 rounded-xl overflow-x-auto">&lt;p style="color: purple; font-size: 18px;"&gt;Ramuan Ajaib&lt;/p&gt;</pre>
+                    </div>
+
+                    <div class="bg-purple-50 border border-purple-200 rounded-2xl p-3.5">
+                        <h4 class="font-bold text-purple-700">2. Internal CSS</h4>
+                        <p class="text-xs sm:text-sm mb-2">Ditulis di dalam tag <code class="font-code bg-white px-1.5 py-0.5 rounded">&lt;style&gt;...&lt;/style&gt;</code> yang diletakkan di bagian <code class="font-code bg-white px-1.5 py-0.5 rounded">&lt;head&gt;</code> HTML.</p>
+                        <pre class="font-code text-xs bg-purple-950 text-purple-200 p-3 rounded-xl overflow-x-auto">&lt;head&gt;
+  &lt;style&gt;
+    body { background-color: pink; }
+  &lt;/style&gt;
+&lt;/head&gt;</pre>
+                    </div>
+
+                    <div class="bg-pink-50 border border-pink-200 rounded-2xl p-3.5">
+                        <h4 class="font-bold text-pink-700">3. External CSS</h4>
+                        <p class="text-xs sm:text-sm mb-2">Ditulis di file terpisah berekstensi <code class="font-code bg-white px-1.5 py-0.5 rounded">.css</code> lalu dihubungkan menggunakan tag <code class="font-code bg-white px-1.5 py-0.5 rounded">&lt;link&gt;</code>.</p>
+                        <pre class="font-code text-xs bg-purple-950 text-green-200 p-3 rounded-xl overflow-x-auto">&lt;link rel="stylesheet" href="gaya-ajaib.css"&gt;</pre>
+                    </div>
+                </div>
+            `,
+            'sintaks': `
+                <div class="space-y-4">
+                    <div class="bg-purple-950 text-white p-4 rounded-2xl font-code text-center">
+                        <span class="text-pink-400 font-bold">.botol</span> { 
+                        <span class="text-purple-300 font-bold">background-color</span>: 
+                        <span class="text-yellow-300 font-bold">pink</span>; }
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div class="bg-pink-50 border border-pink-200 p-3.5 rounded-2xl">
+                            <h4 class="font-bold text-pink-600 mb-1">🎯 Selector CSS</h4>
+                            <p class="text-xs">Penunjuk elemen HTML mana yang akan diberi gaya:</p>
+                            <ul class="text-xs mt-2 space-y-1 font-code">
+                                <li><strong>p</strong> → Tag HTML</li>
+                                <li><strong>.botol</strong> → Class (titik)</li>
+                                <li><strong>#kuali</strong> → ID (pagar)</li>
+                            </ul>
+                        </div>
+                        <div class="bg-purple-50 border border-purple-200 p-3.5 rounded-2xl">
+                            <h4 class="font-bold text-purple-700 mb-1">🏷️ Property</h4>
+                            <p class="text-xs">Jenis gaya atau atribut visual yang ingin diubah pada elemen tersebut, misalnya <code class="font-code bg-white px-1">color</code>, <code class="font-code bg-white px-1">margin</code>, atau <code class="font-code bg-white px-1">border</code>.</p>
+                        </div>
+                        <div class="bg-pink-50 border border-pink-200 p-3.5 rounded-2xl">
+                            <h4 class="font-bold text-pink-600 mb-1">💎 Value</h4>
+                            <p class="text-xs">Nilai pengaturan yang diberikan pada property, dipisahkan titik dua (<code class="font-code">:</code>) dan diakhiri titik koma (<code class="font-code">;</code>).</p>
+                        </div>
+                    </div>
+                </div>
+            `,
+            'properti': `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="bg-pink-50 border border-pink-200 p-3.5 rounded-2xl">
+                        <h4 class="font-bold text-pink-700">🎨 Color & Background</h4>
+                        <p class="text-xs mt-1"><code class="font-code bg-white px-1">color: purple;</code> → Mengatur warna teks.</p>
+                        <p class="text-xs mt-1"><code class="font-code bg-white px-1">background-color: #ffc2d1;</code> → Mengatur warna latar belakang elemen.</p>
+                    </div>
+                    <div class="bg-purple-50 border border-purple-200 p-3.5 rounded-2xl">
+                        <h4 class="font-bold text-purple-700">🔤 Font</h4>
+                        <p class="text-xs mt-1"><code class="font-code bg-white px-1">font-size: 20px;</code> → Ukuran huruf.</p>
+                        <p class="text-xs mt-1"><code class="font-code bg-white px-1">font-weight: bold;</code> → Ketebalan huruf.</p>
+                        <p class="text-xs mt-1"><code class="font-code bg-white px-1">font-family: sans-serif;</code> → Jenis huruf.</p>
+                    </div>
+                    <div class="bg-purple-50 border border-purple-200 p-3.5 rounded-2xl">
+                        <h4 class="font-bold text-purple-700">🖼️ Border</h4>
+                        <p class="text-xs mt-1">Garis tepi yang mengelilingi elemen:</p>
+                        <p class="text-xs mt-1"><code class="font-code bg-white px-1">border: 3px solid #7b2cbf;</code></p>
+                        <p class="text-xs mt-1"><code class="font-code bg-white px-1">border-radius: 16px;</code> (sudut melengkung)</p>
+                    </div>
+                    <div class="bg-pink-50 border border-pink-200 p-3.5 rounded-2xl">
+                        <h4 class="font-bold text-pink-700">📦 Margin & Padding</h4>
+                        <p class="text-xs mt-1"><code class="font-code bg-white px-1">padding: 16px;</code> → Jarak ruang <strong>di dalam</strong> garis tepi (antara border & isi).</p>
+                        <p class="text-xs mt-1"><code class="font-code bg-white px-1">margin: 20px;</code> → Jarak ruang <strong>di luar</strong> garis tepi (antar elemen).</p>
+                    </div>
+                </div>
+            `
+        };
+
+        /* =========================================================
+           3. STRUKTUR DATA 5 LEVEL & TANTANGAN INTERAKTIF
+           ========================================================= */
+        const levelsData = [
+            // ================= LEVEL 1: MENGENAL CSS =================
+            {
+                id: 1,
+                title: "Level 1: Mengenal CSS",
+                missionHeading: "Level 1: Dasar & Jenis Penulisan CSS",
+                missionDesc: "Pelajari pengertian, fungsi, serta cara menulis Inline, Internal, dan External CSS dengan membuka 3 botol pertama!",
+                potions: [
+                    {
+                        id: "l1_p1",
+                        name: "Botol Esensi Web",
+                        ingredient: "Kristal Struktur & Gaya",
+                        color: "#ff6b9e",
+                        type: "choice-match",
+                        title: "Memahami Pengertian & Fungsi CSS",
+                        instruction: "Seorang asisten lab mencampuradukkan fungsi HTML dan CSS. Pilih pernyataan mantra yang TEPAT tentang fungsi CSS!",
+                        previewHtml: `
+                            <div class="flex flex-col sm:flex-row gap-3 items-center justify-center">
+                                <div class="p-3 bg-gray-200 border border-gray-400 rounded text-xs text-gray-700 text-center">
+                                    <strong>Tanpa CSS:</strong><br>Teks polos hitam putih tanpa warna
+                                </div>
+                                <span class="text-xl font-bold text-purple-600">➔</span>
+                                <div class="p-3 bg-gradient-to-r from-pink-500 to-purple-600 text-white rounded-2xl shadow-md text-xs text-center font-bold">
+                                    <strong>Dengan CSS:</strong><br>✨ Penuh Warna, Tata Letak Rapi & Indah!
+                                </div>
+                            </div>
+                        `,
+                        options: [
+                            {
+                                code: "CSS mengatur tampilan visual seperti warna, font, dan tata letak halaman web.",
+                                correct: true,
+                                feedback: "Tepat sekali! CSS (Cascading Style Sheets) bertugas mempercantik dan menata halaman HTML."
+                            },
+                            {
+                                code: "CSS digunakan untuk menyimpan kata sandi pengguna di dalam database server.",
+                                correct: false,
+                                feedback: "Kurang tepat. Penyimpanan database dilakukan di sisi server, bukan oleh CSS."
+                            },
+                            {
+                                code: "CSS adalah pengganti seluruh tag HTML sehingga file HTML tidak lagi diperlukan.",
+                                correct: false,
+                                feedback: "Belum tepat. CSS bekerja berdampingan dengan HTML untuk memberi gaya pada elemen HTML."
+                            }
+                        ]
+                    },
+                    {
+                        id: "l1_p2",
+                        name: "Botol Mantra Langsung",
+                        ingredient: "Serbuk Inline & Internal",
+                        color: "#9d4edd",
+                        type: "code-builder",
+                        title: "Membedakan Inline CSS & Internal CSS",
+                        instruction: "Lengkapi potongan kode <strong>Inline CSS</strong> di bawah ini agar teks ramuan berubah menjadi warna ungu (<code class='font-code'>purple</code>)!",
+                        templateBefore: `&lt;h3 `,
+                        templateAfter: `="color: purple;"&gt;Ramuan Cinta Kode&lt;/h3&gt;`,
+                        choices: ["style", "class", "css", "font"],
+                        answer: "style",
+                        previewRender: (val) => {
+                            const isRight = val === "style";
+                            return `<div class="p-4 rounded-2xl bg-white border-2 ${isRight ? 'border-purple-400' : 'border-gray-200'} text-center">
+                                <h3 style="${isRight ? 'color: #7b2cbf; font-weight: bold;' : 'color: #9ca3af;'}" class="text-lg">
+                                    Ramuan Cinta Kode
+                                </h3>
+                                <p class="text-xs text-gray-500 mt-1">${isRight ? '✨ Atribut style="" berhasil mengaktifkan Inline CSS!' : 'Pilih atribut HTML yang benar untuk Inline CSS'}</p>
+                            </div>`;
+                        }
+                    },
+                    {
+                        id: "l1_p3",
+                        name: "Botol Gulungan Eksternal",
+                        ingredient: "Tinta External CSS",
+                        color: "#f72585",
+                        type: "code-builder",
+                        title: "Menghubungkan File External CSS",
+                        instruction: "Untuk menghubungkan file <code class='font-code'>ramuan.css</code> dari luar ke dalam HTML, tag dan atribut apa yang harus digunakan?",
+                        templateBefore: `&lt;link rel="`,
+                        templateAfter: `" href="ramuan.css"&gt;`,
+                        choices: ["stylesheet", "script", "css-file", "external"],
+                        answer: "stylesheet",
+                        previewRender: (val) => {
+                            const isRight = val === "stylesheet";
+                            return `<div class="p-4 rounded-2xl ${isRight ? 'bg-gradient-to-r from-pink-100 to-purple-100 border-2 border-pink-400' : 'bg-gray-100 border border-gray-300'} text-center transition-all">
+                                <div class="text-2xl mb-1">${isRight ? '🔗✨' : '🔌'}</div>
+                                <div class="font-bold text-sm text-purple-900">
+                                    ${isRight ? 'File ramuan.css Terhubung Sempurna!' : 'Menunggu hubungan stylesheet...'}
+                                </div>
+                            </div>`;
+                        }
+                    }
+                ],
+                quiz: {
+                    question: "Jika kamu ingin menerapkan satu aturan desain CSS yang sama ke 10 halaman HTML sekaligus secara efisien, jenis CSS manakah yang paling tepat digunakan?",
+                    options: [
+                        "Inline CSS (ditulis di setiap tag HTML)",
+                        "External CSS (file .css terpisah yang dihubungkan dengan tag <link>)",
+                        "Internal CSS (ditulis berulang di setiap tag <head>)",
+                        "Database CSS"
+                    ],
+                    correctIndex: 1,
+                    explanation: "External CSS menyimpan seluruh aturan gaya dalam satu file .css terpisah sehingga cukup dihubungkan dengan tag <link> ke banyak halaman HTML sekaligus!"
+                }
+            },
+
+            // ================= LEVEL 2: MENCOCOKKAN KODE CSS =================
+            {
+                id: 2,
+                title: "Level 2: Mencocokkan Kode CSS",
+                missionHeading: "Level 2: Selector, Property, Value & Warna",
+                missionDesc: "Cocokkan kode CSS dengan tampilan visual botol yang benar untuk mengumpulkan 3 pigmen ajaib!",
+                potions: [
+                    {
+                        id: "l2_p1",
+                        name: "Botol Bidikan Selector",
+                        ingredient: "Lensa Selector Ajaib",
+                        color: "#7b2cbf",
+                        type: "choice-match",
+                        title: "Memilih Selector CSS yang Tepat",
+                        instruction: "Perhatikan elemen HTML: <code class='font-code bg-purple-100 px-1.5 py-0.5 rounded'>&lt;div class=\"ramuan-pink\"&gt;...&lt;/div&gt;</code>. Kode CSS manakah yang tepat untuk memilih elemen berdasarkan <strong>class</strong> tersebut?",
+                        previewHtml: `
+                            <div class="flex justify-center">
+                                <div class="px-6 py-3 rounded-2xl bg-pink-500 text-white font-bold shadow-lg border-2 border-white">
+                                    🎯 Target: class="ramuan-pink"
+                                </div>
+                            </div>
+                        `,
+                        options: [
+                            {
+                                code: ".ramuan-pink { background-color: #ff6b9e; }",
+                                correct: true,
+                                feedback: "Benar! Selector class dalam CSS selalu diawali dengan tanda titik ( . )."
+                            },
+                            {
+                                code: "#ramuan-pink { background-color: #ff6b9e; }",
+                                correct: false,
+                                feedback: "Salah! Tanda pagar (#) digunakan untuk memilih atribut ID, bukan class."
+                            },
+                            {
+                                code: "ramuan-pink { background-color: #ff6b9e; }",
+                                correct: false,
+                                feedback: "Salah! Tanpa tanda titik di depan, CSS akan menganggapnya sebagai nama tag HTML."
+                            }
+                        ]
+                    },
+                    {
+                        id: "l2_p2",
+                        name: "Botol Pigmen Latar",
+                        ingredient: "Ekstrak Background & Color",
+                        color: "#ff477e",
+                        type: "visual-match",
+                        title: "Cocokkan Kode dengan Tampilan Visual",
+                        instruction: "Lihat kotak target di sebelah kiri. Pilih kode CSS yang menghasilkan tampilan visual yang persis sama!",
+                        targetStyle: "background-color: #7b2cbf; color: #ffffff; border-radius: 16px;",
+                        targetLabel: "Ramuan Ungu",
+                        options: [
+                            {
+                                code: "background-color: #7b2cbf;\ncolor: #ffffff;",
+                                previewStyle: "background-color: #7b2cbf; color: #ffffff; border-radius: 16px;",
+                                correct: true
+                            },
+                            {
+                                code: "background-color: #ffc2d1;\ncolor: #3c096c;",
+                                previewStyle: "background-color: #ffc2d1; color: #3c096c; border-radius: 16px;",
+                                correct: false
+                            },
+                            {
+                                code: "background-color: #ffffff;\ncolor: #ff6b9e;",
+                                previewStyle: "background-color: #ffffff; color: #ff6b9e; border-radius: 16px; border: 1px solid #ddd;",
+                                correct: false
+                            }
+                        ]
+                    },
+                    {
+                        id: "l2_p3",
+                        name: "Botol Anatomi Mantra",
+                        ingredient: "Inti Property & Value",
+                        color: "#5a189a",
+                        type: "code-builder",
+                        title: "Menyusun Property dan Value CSS",
+                        instruction: "Lengkapi aturan CSS berikut untuk mengubah <strong>warna teks</strong> menjadi pink cerah (<code class='font-code'>#ff6b9e</code>):",
+                        templateBefore: `.teks-ajaib {\n  `,
+                        templateAfter: `: #ff6b9e;\n}`,
+                        choices: ["color", "background-color", "font-color", "text-style"],
+                        answer: "color",
+                        previewRender: (val) => {
+                            const isRight = val === "color";
+                            return `<div class="p-4 rounded-2xl bg-purple-950 text-center">
+                                <span style="color: ${isRight ? '#ff6b9e' : '#ffffff'}; font-size: 18px; font-weight: bold;">
+                                    ✨ Cahaya Ramuan Pink ✨
+                                </span>
+                                <div class="text-xs text-purple-300 mt-1">${isRight ? 'Property "color" mengatur warna teks!' : 'Property "font-color" tidak ada di CSS, gunakan "color"!'}</div>
+                            </div>`;
+                        }
+                    }
+                ],
+                quiz: {
+                    question: "Dalam sintaks CSS:  h1 { color: #7b2cbf; }  — Manakah yang disebut sebagai PROPERTY dan VALUE?",
+                    options: [
+                        "Property adalah 'h1', sedangkan Value adalah 'color'",
+                        "Property adalah 'color', sedangkan Value adalah '#7b2cbf'",
+                        "Property adalah '#7b2cbf', sedangkan Value adalah 'h1'",
+                        "Semuanya disebut Selector"
+                    ],
+                    correctIndex: 1,
+                    explanation: "Tepat! 'h1' adalah Selector, 'color' adalah Property (jenis gaya), dan '#7b2cbf' adalah Value (nilainya)."
+                }
+            },
+
+            // ================= LEVEL 3: MEMPERBAIKI KODE YANG SALAH =================
+            {
+                id: 3,
+                title: "Level 3: Memperbaiki Kode yang Salah",
+                missionHeading: "Level 3: Detektif Bug & Perbaikan Kode CSS",
+                missionDesc: "Kode ramuan di laboratorium mengalami kerusakan! Temukan kesalahan penulisan CSS dan perbaiki agar ramuan kembali bersinar.",
+                potions: [
+                    {
+                        id: "l3_p1",
+                        name: "Botol Penawar Typo",
+                        ingredient: "Serum Sintaks Murni",
+                        color: "#ff5d8f",
+                        type: "debug-editor",
+                        title: "Perbaiki Kesalahan Nama Property",
+                        instruction: "Kode di bawah ini gagal mengubah latar belakang karena ada <strong>salah ketik (typo)</strong> pada nama properti. Perbaiki editor kode agar kotak berubah menjadi pink!",
+                        buggyCode: `.botol {\n  backgrond-color: #ff6b9e;\n  color: white;\n}`,
+                        hint: "Perhatikan ejaan kata 'backgrond-color'. Seharusnya 'background-color'.",
+                        validateFn: (code) => {
+                            const clean = code.toLowerCase().replace(/\s+/g, '');
+                            return clean.includes('background-color:#ff6b9e') || clean.includes('background:#ff6b9e');
+                        },
+                        previewBuilder: (code) => {
+                            const clean = code.toLowerCase().replace(/\s+/g, '');
+                            const fixed = clean.includes('background-color:#ff6b9e') || clean.includes('background:#ff6b9e');
+                            return `<div class="p-4 rounded-2xl text-center font-bold transition-all border-2 ${fixed ? 'bg-[#ff6b9e] text-white border-purple-600 shadow-lg' : 'bg-gray-200 text-gray-500 border-dashed border-gray-400'}">
+                                ${fixed ? '🧪 Ramuan Pink Aktif!' : '⚠️ Error CSS: Properti tidak dikenali'}
+                            </div>`;
+                        }
+                    },
+                    {
+                        id: "l3_p2",
+                        name: "Botol Pemisah Mantra",
+                        ingredient: "Kristal Titik Koma (;)",
+                        color: "#8338ec",
+                        type: "debug-editor",
+                        title: "Perbaiki Tanda Baca CSS yang Hilang",
+                        instruction: "Aturan kedua (<code class='font-code'>border</code>) tidak berfungsi karena baris pertama lupa ditutup dengan tanda <strong>titik koma (;)</strong>. Tambahkan titik koma di tempat yang tepat!",
+                        buggyCode: `.kapsul {\n  background-color: #f3d5ff\n  border: 4px solid #7b2cbf;\n}`,
+                        hint: "Tambahkan tanda titik koma ( ; ) tepat setelah #f3d5ff",
+                        validateFn: (code) => {
+                            const clean = code.toLowerCase().replace(/\s+/g, '');
+                            return clean.includes('background-color:#f3d5ff;border:4pxsolid#7b2cbf');
+                        },
+                        previewBuilder: (code) => {
+                            const clean = code.toLowerCase().replace(/\s+/g, '');
+                            const fixed = clean.includes('background-color:#f3d5ff;border:4pxsolid#7b2cbf');
+                            return `<div class="p-4 rounded-2xl text-center font-bold transition-all ${fixed ? 'bg-[#f3d5ff] border-4 border-[#7b2cbf] text-purple-900 shadow-md' : 'bg-gray-100 border border-gray-300 text-gray-400'}">
+                                ${fixed ? '🛡️ Pelindung Border Aktif!' : '⚠️ Sintaks rusak karena titik koma hilang'}
+                            </div>`;
+                        }
+                    },
+                    {
+                        id: "l3_p3",
+                        name: "Botol Pelindung Border",
+                        ingredient: "Batu Garis Tepi",
+                        color: "#ff006e",
+                        type: "choice-match",
+                        title: "Memperbaiki Nilai Properti Border",
+                        instruction: "Ilmuwan ingin membuat garis tepi (border) ungu solid setebal 3px, namun menulis <code class='font-code bg-red-100 text-red-700 px-1.5 py-0.5 rounded'>border: 3px #7b2cbf;</code> sehingga garis tidak muncul. Apa yang kurang?",
+                        previewHtml: `
+                            <div class="p-3.5 rounded-2xl bg-white border-[3px] border-solid border-[#7b2cbf] text-center font-bold text-purple-800">
+                                Target: Garis tepi solid 3px ungu!
+                            </div>
+                        `,
+                        options: [
+                            {
+                                code: "Kurang gaya garis (border-style), seharusnya: border: 3px solid #7b2cbf;",
+                                correct: true,
+                                feedback: "Sempurna! Properti shorthand 'border' membutuhkan ketebalan, gaya garis (seperti solid/dashed), dan warna."
+                            },
+                            {
+                                code: "Angka 3px harus diganti menjadi 3kg.",
+                                correct: false,
+                                feedback: "Bukan! Satuan ukuran di CSS adalah px, bukan kg."
+                            },
+                            {
+                                code: "Properti border harus ditulis menjadi border-line.",
+                                correct: false,
+                                feedback: "Salah, nama properti standarnya memang 'border'."
+                            }
+                        ]
+                    }
+                ],
+                quiz: {
+                    question: "Mengapa baris kode CSS berikut ini gagal menampilkan gaya kedua?\n\np {\n  color: pink\n  font-size: 20px;\n}",
+                    options: [
+                        "Karena nama tag 'p' harus ditulis dengan huruf kapital",
+                        "Karena tidak ada tanda titik koma (;) setelah value 'pink'",
+                        "Karena 'pink' bukan warna yang valid di CSS",
+                        "Karena font-size harus ditulis sebelum color"
+                    ],
+                    correctIndex: 1,
+                    explanation: "Setiap deklarasi CSS wajib diakhiri tanda titik koma (;) agar browser mengetahui batas antara satu properti dengan properti berikutnya."
+                }
+            },
+
+            // ================= LEVEL 4: MEMBUAT TAMPILAN DENGAN CSS =================
+            {
+                id: 4,
+                title: "Level 4: Membuat Tampilan dengan CSS",
+                missionHeading: "Level 4: Merancang Font, Border, Margin & Padding",
+                missionDesc: "Gunakan panel perancang CSS untuk membentuk tampilan elemen sesuai dengan Target Laboratorium!",
+                potions: [
+                    {
+                        id: "l4_p1",
+                        name: "Botol Ruang Dalam (Padding)",
+                        ingredient: "Bantalan Padding Empuk",
+                        color: "#9d4edd",
+                        type: "interactive-designer",
+                        title: "Mengatur Padding & Border Radius",
+                        instruction: "Ubah pengaturan CSS di bawah agar kotak ramuan memiliki ruang dalam yang lega (<strong>padding: 24px</strong>) dan sudut bulat (<strong>border-radius: 20px</strong>) seperti Target!",
+                        controls: [
+                            { prop: "padding", label: "Padding (Ruang Dalam)", options: ["4px", "12px", "24px"], target: "24px" },
+                            { prop: "borderRadius", label: "Border Radius (Kelengkungan)", options: ["0px", "10px", "20px"], target: "20px" }
+                        ],
+                        baseStyle: "background: linear-gradient(135deg, #ff6b9e, #9d4edd); color: white; font-weight: bold; display: inline-block;",
+                        targetBoxStyle: "background: linear-gradient(135deg, #ff6b9e, #9d4edd); color: white; font-weight: bold; display: inline-block; padding: 24px; border-radius: 20px;"
+                    },
+                    {
+                        id: "l4_p2",
+                        name: "Botol Tipografi Ajaib",
+                        ingredient: "Tinta Font Kaligrafi",
+                        color: "#ff6b9e",
+                        type: "interactive-designer",
+                        title: "Mengatur Ukuran & Ketebalan Font",
+                        instruction: "Sesuaikan ukuran huruf menjadi <strong>22px</strong> dan ketebalan huruf menjadi <strong>bold</strong> agar mantra mudah dibaca!",
+                        controls: [
+                            { prop: "fontSize", label: "Font Size (Ukuran Huruf)", options: ["12px", "16px", "22px"], target: "22px" },
+                            { prop: "fontWeight", label: "Font Weight (Ketebalan)", options: ["normal", "bold"], target: "bold" }
+                        ],
+                        baseStyle: "background-color: #fff0f5; color: #7b2cbf; padding: 16px 24px; border: 2px solid #ff6b9e; border-radius: 14px; display: inline-block;",
+                        targetBoxStyle: "background-color: #fff0f5; color: #7b2cbf; padding: 16px 24px; border: 2px solid #ff6b9e; border-radius: 14px; display: inline-block; font-size: 22px; font-weight: bold;"
+                    },
+                    {
+                        id: "l4_p3",
+                        name: "Botol Jarak Luar (Margin)",
+                        ingredient: "Medan Gaya Margin",
+                        color: "#7b2cbf",
+                        type: "choice-match",
+                        title: "Membedakan Margin dan Padding",
+                        instruction: "Dua botol ramuan saling berdempetan terlalu rapat. Properti CSS manakah yang harus ditambahkan untuk memberi <strong>jarak di luar garis tepi (border)</strong> antar botol?",
+                        previewHtml: `
+                            <div class="flex items-center justify-center gap-4 bg-purple-100 p-3 rounded-2xl">
+                                <div class="bg-pink-500 text-white px-4 py-2 rounded-xl font-bold text-xs shadow">Botol A</div>
+                                <div class="text-xs font-bold text-purple-700 border-b-2 border-dashed border-purple-500 px-2">← Jarak Luar →</div>
+                                <div class="bg-purple-600 text-white px-4 py-2 rounded-xl font-bold text-xs shadow">Botol B</div>
+                            </div>
+                        `,
+                        options: [
+                            {
+                                code: "margin: 20px;",
+                                correct: true,
+                                feedback: "Tepat! Margin adalah ruang di luar border yang memisahkan satu elemen dengan elemen lainnya."
+                            },
+                            {
+                                code: "padding: 20px;",
+                                correct: false,
+                                feedback: "Belum tepat. Padding memberi ruang di dalam border, bukan jarak luar antar elemen."
+                            },
+                            {
+                                code: "border-spacing: inside;",
+                                correct: false,
+                                feedback: "Bukan properti yang tepat untuk jarak luar elemen."
+                            }
+                        ]
+                    }
+                ],
+                quiz: {
+                    question: "Dalam konsep CSS Box Model, urutan lapisan dari bagian PALING DALAM ke PALING LUAR adalah...",
+                    options: [
+                        "Margin → Border → Padding → Content",
+                        "Content → Padding → Border → Margin",
+                        "Border → Content → Margin → Padding",
+                        "Padding → Content → Margin → Border"
+                    ],
+                    correctIndex: 1,
+                    explanation: "Luar biasa! Urutan CSS Box Model dari dalam ke luar adalah: Content (isi) → Padding (ruang dalam) → Border (garis tepi) → Margin (jarak luar)."
+                }
+            },
+
+            // ================= LEVEL 5: TANTANGAN LABORATORIUM TERAKHIR =================
+            {
+                id: 5,
+                title: "Level 5: Tantangan Laboratorium Terakhir",
+                missionHeading: "Level 5: Meracik Ramuan Agung CSS",
+                missionDesc: "Ujian terakhir! Gabungkan seluruh ilmu Selector, Background, Color, Border, Padding, dan Debugging untuk menciptakan Ramuan Agung.",
+                potions: [
+                    {
+                        id: "l5_p1",
+                        name: "Botol Ramuan Kristal",
+                        ingredient: "Intisari Desain Lengkap",
+                        color: "#ff007f",
+                        type: "interactive-designer",
+                        title: "Merancang Lencana Ilmuwan Agung",
+                        instruction: "Bentuk Lencana Ilmuwan Agung dengan kombinasi <strong>background-color: #3c096c</strong>, <strong>border: 4px solid #ff6b9e</strong>, dan <strong>padding: 20px</strong>!",
+                        controls: [
+                            { prop: "backgroundColor", label: "Background Color", options: ["#ffffff", "#3c096c", "#ffc2d1"], target: "#3c096c" },
+                            { prop: "border", label: "Border", options: ["1px solid gray", "4px solid #ff6b9e"], target: "4px solid #ff6b9e" },
+                            { prop: "padding", label: "Padding", options: ["6px", "20px"], target: "20px" }
+                        ],
+                        baseStyle: "color: #ffffff; font-weight: bold; border-radius: 18px; display: inline-block;",
+                        targetBoxStyle: "color: #ffffff; font-weight: bold; border-radius: 18px; display: inline-block; background-color: #3c096c; border: 4px solid #ff6b9e; padding: 20px;"
+                    },
+                    {
+                        id: "l5_p2",
+                        name: "Botol Pemurni Kode",
+                        ingredient: "Eliksir Bebas Bug",
+                        color: "#7b2cbf",
+                        type: "debug-editor",
+                        title: "Memperbaiki Mantra Ramuan Agung",
+                        instruction: "Kode berikut memiliki <strong>2 kesalahan</strong> (selector class tanpa titik & typo <code class='font-code'>colr</code>). Perbaiki keduanya agar Ramuan Agung menyala!",
+                        buggyCode: `ramuan-agung {\n  colr: #ffffff;\n  background-color: #7b2cbf;\n}`,
+                        hint: "Tambahkan tanda titik (.) di depan ramuan-agung menjadi .ramuan-agung dan ubah 'colr' menjadi 'color'.",
+                        validateFn: (code) => {
+                            const clean = code.toLowerCase().replace(/\s+/g, '');
+                            return clean.startsWith('.ramuan-agung{') && clean.includes('color:#ffffff') && clean.includes('background-color:#7b2cbf');
+                        },
+                        previewBuilder: (code) => {
+                            const clean = code.toLowerCase().replace(/\s+/g, '');
+                            const fixed = clean.startsWith('.ramuan-agung{') && clean.includes('color:#ffffff') && clean.includes('background-color:#7b2cbf');
+                            return `<div class="p-4 rounded-2xl text-center font-bold transition-all ${fixed ? 'bg-[#7b2cbf] text-white shadow-xl border-2 border-pink-300' : 'bg-gray-200 text-gray-500'}">
+                                ${fixed ? '👑 Ramuan Agung Bersinar Terang!' : '⚠️ Masih ada bug pada selector atau properti'}
+                            </div>`;
+                        }
+                    },
+                    {
+                        id: "l5_p3",
+                        name: "Botol Prioritas Gaya",
+                        ingredient: "Mahkota Cascading",
+                        color: "#ff6b9e",
+                        type: "choice-match",
+                        title: "Memahami Urutan Kekuatan (Cascading)",
+                        instruction: "Jika sebuah tombol memiliki aturan warna di <strong>External CSS</strong> (<code class='font-code'>purple</code>) sekaligus diberi <strong>Inline CSS</strong> (<code class='font-code'>style=\"background: pink;\"</code>), warna apa yang akan tampil?",
+                        previewHtml: `
+                            <div class="flex justify-center">
+                                <button class="px-5 py-2.5 rounded-xl bg-pink-500 text-white font-bold shadow">
+                                    Tombol dengan Inline & External CSS
+                                </button>
+                            </div>
+                        `,
+                        options: [
+                            {
+                                code: "Warna Pink, karena Inline CSS memiliki prioritas paling tinggi menimpa External CSS.",
+                                correct: true,
+                                feedback: "Brilian! Sesuai namanya (Cascading), aturan yang lebih spesifik seperti Inline CSS mengalahkan aturan umum."
+                            },
+                            {
+                                code: "Warna Ungu, karena External CSS selalu menang melawan Inline CSS.",
+                                correct: false,
+                                feedback: "Kebalik! External CSS justru memiliki prioritas lebih rendah dibanding Inline CSS."
+                            },
+                            {
+                                code: "Tombol menjadi transparan karena kedua aturan saling menghapus.",
+                                correct: false,
+                                feedback: "Tidak transparan, browser akan memilih aturan dengan spesifisitas tertinggi."
+                            }
+                        ]
+                    }
+                ],
+                quiz: {
+                    question: "Kamu ingin membuat kotak kartu profil dengan latar putih, sudut melengkung 16px, jarak isi di dalam kotak 20px, dan garis tepi ungu 2px. Kombinasi CSS manakah yang PALING TEPAT?",
+                    options: [
+                        "background-color: white; border-radius: 16px; padding: 20px; border: 2px solid purple;",
+                        "color: white; margin-radius: 16px; margin: 20px; line: 2px purple;",
+                        "background: white; corner: 16px; space-inside: 20px; border: 2px purple;",
+                        "bg-color: white; border-radius: 16px; padding: 20px; border-width: 2px;"
+                    ],
+                    correctIndex: 0,
+                    explanation: "Sempurna! Semua properti dan value (background-color, border-radius, padding, dan border) ditulis dengan sintaks CSS yang 100% valid!"
+                }
+            }
+        ];
+
+        /* =========================================================
+           4. STATE MANAGEMENT GAME
+           ========================================================= */
+        let gameState = {
+            currentLevelIndex: 0,
+            unlockedLevel: 0,
+            score: 0,
+            solvedPotions: {}, // { "l1_p1": true, ... }
+            activePotion: null,
+            tempUserAnswer: null,
+            selectedQuizOption: null,
+            quizPassed: false
+        };
+
+        /* =========================================================
+           5. INISIALISASI DEKORASI & RENDER UI
+           ========================================================= */
+        function createBackgroundDecorations() {
+            const container = document.getElementById('bg-decorations');
+            const icons = ['✨', '🫧', '💜', '🩷', '⭐'];
+            for (let i = 0; i < 14; i++) {
+                const el = document.createElement('div');
+                el.className = 'bg-particle text-lg sm:text-2xl opacity-35';
+                el.innerText = icons[i % icons.length];
+                el.style.left = Math.random() * 95 + '%';
+                el.style.top = Math.random() * 95 + '%';
+                el.style.animationDelay = (Math.random() * 5) + 's';
+                container.appendChild(el);
+            }
+        }
+
+        function startGame() {
+            playSound('success');
+            document.getElementById('start-screen').classList.add('hidden');
+            const gameScreen = document.getElementById('game-screen');
+            gameScreen.classList.remove('hidden');
+            gameScreen.classList.add('flex');
+            renderLab();
+        }
+
+        function renderLab() {
+            const level = levelsData[gameState.currentLevelIndex];
+
+            // Update Header
+            document.getElementById('header-level-title').innerText = level.title;
+            document.getElementById('score-display').innerText = gameState.score;
+            document.getElementById('mission-heading').innerText = level.missionHeading;
+            document.getElementById('mission-desc').innerText = level.missionDesc;
+
+            // Render Progres Dots (Level 1 - 5)
+            const dotsContainer = document.getElementById('level-dots');
+            dotsContainer.innerHTML = '';
+            levelsData.forEach((lvl, idx) => {
+                const dot = document.createElement('div');
+                const isCurrent = idx === gameState.currentLevelIndex;
+                const isCompleted = idx < gameState.unlockedLevel;
+                dot.className = `w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center text-xs font-bold transition-all ${
+                    isCurrent
+                        ? 'bg-pink-500 text-white ring-2 ring-pink-300 scale-110'
+                        : isCompleted
+                        ? 'bg-purple-600 text-white'
+                        : 'bg-purple-200 text-purple-500'
+                }`;
+                dot.innerText = idx + 1;
+                dot.title = lvl.title;
+                dotsContainer.appendChild(dot);
+            });
+
+            // Render 3 Botol Ramuan
+            const potionsGrid = document.getElementById('potions-grid');
+            potionsGrid.innerHTML = '';
+
+            let solvedCount = 0;
+
+            level.potions.forEach((potion, index) => {
+                const isSolved = !!gameState.solvedPotions[potion.id];
+                if (isSolved) solvedCount++;
+
+                const card = document.createElement('div');
+                card.onclick = () => openChallengeModal(potion, index + 1);
+                card.className = `potion-card ${isSolved ? 'solved' : ''} relative rounded-3xl p-5 border-2 border-purple-200 shadow-md cursor-pointer flex flex-col items-center text-center overflow-hidden`;
+
+                card.innerHTML = `
+                    <!-- Gelembung dekorasi -->
+                    <div class="bubble w-3 h-3 left-6 bottom-12" style="animation-delay: 0.2s;"></div>
+                    <div class="bubble w-2 h-2 right-8 bottom-16" style="animation-delay: 1.1s;"></div>
+
+                    <div class="w-full flex justify-between items-center mb-2">
+                        <span class="text-xs font-bold px-3 py-1 rounded-full ${isSolved ? 'bg-purple-600 text-white' : 'bg-pink-100 text-pink-600'}">
+                            Botol #${index + 1}
+                        </span>
+                        <span class="text-xs font-bold ${isSolved ? 'text-green-600' : 'text-purple-500'}">
+                            ${isSolved ? '✅ Bahan Siap' : '🔒 Belum Racik'}
+                        </span>
+                    </div>
+
+                    <!-- Ilustrasi SVG Botol Ramuan Lucu -->
+                    <div class="potion-svg my-2 relative">
+                        <svg width="86" height="96" viewBox="0 0 100 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Tutup Gabus -->
+                            <rect x="40" y="6" width="20" height="12" rx="3" fill="#d4a373" stroke="#5a189a" stroke-width="3"/>
+                            <!-- Leher Botol -->
+                            <rect x="36" y="18" width="28" height="16" rx="4" fill="#ffffff" stroke="#5a189a" stroke-width="3"/>
+                            <!-- Badan Botol -->
+                            <path d="M22 65C22 46 36 34 36 34H64C64 34 78 46 78 65C78 86 66 100 50 100C34 100 22 86 22 65Z" fill="#ffffff" stroke="#5a189a" stroke-width="3.5"/>
+                            <!-- Cairan Ramuan -->
+                            <path d="M26 67C26 56 33 50 50 50C67 50 74 56 74 67C74 84 63 95 50 95C37 95 26 84 26 67Z" fill="${potion.color}" opacity="0.88"/>
+                            <!-- Kilau Kaca -->
+                            <path d="M33 58C33 52 38 46 42 44" stroke="white" stroke-width="3.5" stroke-linecap="round"/>
+                            <!-- Gelembung dalam botol -->
+                            <circle cx="45" cy="75" r="4" fill="white" opacity="0.7"/>
+                            <circle cx="58" cy="66" r="3" fill="white" opacity="0.7"/>
+                        </svg>
+                    </div>
+
+                    <h3 class="text-lg font-bold text-purple-950">${potion.name}</h3>
+                    <p class="text-xs text-purple-700/80 mt-1 mb-3">${potion.title}</p>
+
+                    <div class="mt-auto w-full">
+                        <span class="inline-block w-full py-2 px-4 rounded-xl text-xs sm:text-sm font-bold ${
+                            isSolved
+                                ? 'bg-purple-200 text-purple-800'
+                                : 'bg-gradient-to-r from-pink-500 to-purple-600 text-white shadow'
+                        }">
+                            ${isSolved ? '✨ Lihat Ulang Tantangan' : '🧪 Buka Tantangan CSS'}
+                        </span>
+                    </div>
+                `;
+
+                potionsGrid.appendChild(card);
+            });
+
+            // Update Counter Bahan
+            document.getElementById('ingredients-counter').innerText = `${solvedCount} / 3`;
+
+            // Update Slot Bahan di Meja Kuali
+            const slotsContainer = document.getElementById('collected-slots');
+            slotsContainer.innerHTML = '';
+            level.potions.forEach((potion, i) => {
+                const isSolved = !!gameState.solvedPotions[potion.id];
+                const slot = document.createElement('div');
+                slot.className = `rounded-2xl p-2.5 border-2 text-center transition-all ${
+                    isSolved
+                        ? 'bg-gradient-to-br from-pink-100 to-purple-100 border-purple-400 shadow-sm'
+                        : 'bg-gray-50 border-dashed border-gray-300 opacity-65'
+                }`;
+                slot.innerHTML = `
+                    <div class="text-xl mb-0.5">${isSolved ? '💎' : '❓'}</div>
+                    <div class="text-[11px] sm:text-xs font-bold text-purple-900 truncate">
+                        ${isSolved ? potion.ingredient : `Bahan #${i + 1}`}
+                    </div>
+                `;
+                slotsContainer.appendChild(slot);
+            });
+
+            // Update Status Tombol Kuali Ajaib
+            const brewBtn = document.getElementById('brew-btn');
+            const brewText = document.getElementById('brew-btn-text');
+            const brewSub = document.getElementById('brew-btn-sub');
+
+            if (solvedCount === 3) {
+                brewBtn.disabled = false;
+                brewBtn.className = "cauldron-ready magic-btn pink-btn w-full md:w-64 py-4 px-6 rounded-3xl font-bold text-base sm:text-lg flex flex-col items-center justify-center gap-1 text-white border-2 border-white";
+                brewText.innerText = "🔥 Racik di Kuali Ajaib!";
+                brewSub.innerText = "Jawab pertanyaan untuk buka level";
+            } else {
+                brewBtn.disabled = true;
+                brewBtn.className = "w-full md:w-64 py-4 px-6 rounded-3xl font-bold text-base sm:text-lg flex flex-col items-center justify-center gap-1 transition-all border-2 border-purple-200 bg-purple-100/70 text-purple-400 cursor-not-allowed";
+                brewText.innerText = `Kumpulkan (${solvedCount}/3)`;
+                brewSub.innerText = "Selesaikan semua botol dahulu";
+            }
+        }
+
+        /* =========================================================
+           6. LOGIKA TANTANGAN INTERAKTIF PER BOTOL
+           ========================================================= */
+        function openChallengeModal(potion, number) {
+            playSound('click');
+            gameState.activePotion = potion;
+            gameState.tempUserAnswer = null;
+
+            document.getElementById('modal-potion-badge').innerText = `Botol #${number} • Hadiah: ${potion.ingredient}`;
+            document.getElementById('modal-potion-title').innerText = potion.title;
+
+            const feedback = document.getElementById('challenge-feedback');
+            feedback.classList.add('hidden');
+
+            const body = document.getElementById('challenge-body');
+            body.innerHTML = '';
+
+            // Instruksi umum
+            const instr = document.createElement('p');
+            instr.className = "text-sm sm:text-base text-purple-900 mb-4 leading-relaxed";
+            instr.innerHTML = potion.instruction;
+            body.appendChild(instr);
+
+            // Render berdasarkan tipe tantangan
+            if (potion.type === 'choice-match') {
+                const previewBox = document.createElement('div');
+                previewBox.className = "bg-purple-50 border-2 border-purple-200 rounded-2xl p-4 mb-4";
+                previewBox.innerHTML = `<div class="text-xs font-bold text-purple-500 uppercase mb-2 text-center">Ilustrasi Laboratorium</div>` + potion.previewHtml;
+                body.appendChild(previewBox);
+
+                const optsDiv = document.createElement('div');
+                optsDiv.className = "space-y-2.5";
+                potion.options.forEach((opt, idx) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = "choice-opt-btn w-full text-left p-3.5 rounded-2xl border-2 border-purple-200 hover:border-pink-400 bg-white transition-all font-medium text-sm text-purple-950 flex items-start gap-3 cursor-pointer";
+                    btn.innerHTML = `
+                        <span class="w-6 h-6 rounded-full bg-purple-100 text-purple-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${String.fromCharCode(65 + idx)}</span>
+                        <span class="font-code text-xs sm:text-sm">${opt.code}</span>
+                    `;
+                    btn.onclick = () => {
+                        playSound('click');
+                        document.querySelectorAll('.choice-opt-btn').forEach(b => {
+                            b.classList.remove('border-pink-500', 'bg-pink-50', 'ring-2', 'ring-pink-300');
+                        });
+                        btn.classList.add('border-pink-500', 'bg-pink-50', 'ring-2', 'ring-pink-300');
+                        gameState.tempUserAnswer = idx;
+                    };
+                    optsDiv.appendChild(btn);
+                });
+                body.appendChild(optsDiv);
+
+            } else if (potion.type === 'code-builder') {
+                const codeArea = document.createElement('div');
+                codeArea.className = "bg-purple-950 text-pink-200 p-4 rounded-2xl font-code text-xs sm:text-sm mb-4 overflow-x-auto";
+                codeArea.innerHTML = `
+                    <pre class="whitespace-pre-wrap leading-relaxed">${potion.templateBefore}<span id="builder-slot" class="inline-block min-w-[90px] px-2 py-0.5 rounded bg-pink-500/30 border border-dashed border-pink-400 text-yellow-300 font-bold text-center">???</span>${potion.templateAfter}</pre>
+                `;
+                body.appendChild(codeArea);
+
+                // Pilihan potongan kode
+                const chipsDiv = document.createElement('div');
+                chipsDiv.className = "flex flex-wrap gap-2 mb-4";
+                potion.choices.forEach(choice => {
+                    const chip = document.createElement('button');
+                    chip.type = 'button';
+                    chip.className = "builder-chip font-code text-xs sm:text-sm px-4 py-2 rounded-xl bg-purple-100 hover:bg-pink-200 text-purple-900 font-bold border-2 border-purple-300 cursor-pointer transition-all";
+                    chip.innerText = choice;
+                    chip.onclick = () => {
+                        playSound('click');
+                        document.querySelectorAll('.builder-chip').forEach(c => c.classList.remove('bg-pink-500', 'text-white', 'border-pink-600'));
+                        chip.classList.add('bg-pink-500', 'text-white', 'border-pink-600');
+                        document.getElementById('builder-slot').innerText = choice;
+                        gameState.tempUserAnswer = choice;
+                        document.getElementById('builder-live-preview').innerHTML = potion.previewRender(choice);
+                    };
+                    chipsDiv.appendChild(chip);
+                });
+                body.appendChild(chipsDiv);
+
+                const previewContainer = document.createElement('div');
+                previewContainer.id = "builder-live-preview";
+                previewContainer.innerHTML = potion.previewRender("");
+                body.appendChild(previewContainer);
+
+            } else if (potion.type === 'visual-match') {
+                const grid = document.createElement('div');
+                grid.className = "grid grid-cols-1 md:grid-cols-2 gap-4 items-center";
+
+                // Target Visual
+                const left = document.createElement('div');
+                left.className = "bg-purple-50 border-2 border-purple-200 rounded-2xl p-4 text-center";
+                left.innerHTML = `
+                    <div class="text-xs font-bold text-purple-600 uppercase mb-3">🎯 Target Tampilan</div>
+                    <div class="py-6 flex justify-center items-center bg-white rounded-xl border border-purple-100">
+                        <div style="${potion.targetStyle}" class="px-6 py-3 font-bold shadow-md">
+                            ${potion.targetLabel}
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(left);
+
+                // Pilihan Kode CSS
+                const right = document.createElement('div');
+                right.className = "space-y-2.5";
+                potion.options.forEach((opt, idx) => {
+                    const card = document.createElement('button');
+                    card.type = 'button';
+                    card.className = "visual-opt-btn w-full text-left p-3 rounded-2xl border-2 border-purple-200 hover:border-pink-400 bg-white transition-all flex items-center justify-between gap-3 cursor-pointer";
+                    card.innerHTML = `
+                        <pre class="font-code text-xs text-purple-950 whitespace-pre-wrap">${opt.code}</pre>
+                        <div style="${opt.previewStyle}" class="px-3 py-1.5 text-xs font-bold shrink-0">Contoh</div>
+                    `;
+                    card.onclick = () => {
+                        playSound('click');
+                        document.querySelectorAll('.visual-opt-btn').forEach(b => b.classList.remove('border-pink-500', 'bg-pink-50', 'ring-2', 'ring-pink-300'));
+                        card.classList.add('border-pink-500', 'bg-pink-50', 'ring-2', 'ring-pink-300');
+                        gameState.tempUserAnswer = idx;
+                    };
+                    right.appendChild(card);
+                });
+                grid.appendChild(right);
+                body.appendChild(grid);
+
+            } else if (potion.type === 'debug-editor') {
+                const wrapper = document.createElement('div');
+                wrapper.className = "grid grid-cols-1 md:grid-cols-2 gap-4";
+
+                const editorCol = document.createElement('div');
+                editorCol.innerHTML = `
+                    <label class="block text-xs font-bold text-purple-700 uppercase mb-1.5">✍️ Editor Kode CSS (Perbaiki di sini):</label>
+                    <textarea id="css-debug-textarea" rows="5" spellcheck="false" class="font-code w-full p-3.5 rounded-2xl bg-purple-950 text-pink-200 border-2 border-purple-400 focus:border-pink-500 focus:outline-none text-xs sm:text-sm leading-relaxed">${potion.buggyCode}</textarea>
+                    <p class="text-xs text-purple-600 mt-1.5">💡 <em>Petunjuk:</em> ${potion.hint}</p>
+                `;
+
+                const previewCol = document.createElement('div');
+                previewCol.innerHTML = `
+                    <label class="block text-xs font-bold text-purple-700 uppercase mb-1.5">🔮 Pratinjau Hasil Langsung:</label>
+                    <div id="debug-live-preview" class="bg-purple-50 border-2 border-purple-200 rounded-2xl p-5 flex items-center justify-center min-h-[125px]">
+                        ${potion.previewBuilder(potion.buggyCode)}
+                    </div>
+                `;
+
+                wrapper.appendChild(editorCol);
+                wrapper.appendChild(previewCol);
+                body.appendChild(wrapper);
+
+                gameState.tempUserAnswer = potion.buggyCode;
+                setTimeout(() => {
+                    const ta = document.getElementById('css-debug-textarea');
+                    if (ta) {
+                        ta.addEventListener('input', (e) => {
+                            gameState.tempUserAnswer = e.target.value;
+                            document.getElementById('debug-live-preview').innerHTML = potion.previewBuilder(e.target.value);
+                        });
+                    }
+                }, 20);
+
+            } else if (potion.type === 'interactive-designer') {
+                // Inisialisasi nilai awal kontrol
+                const stateValues = {};
+                potion.controls.forEach(c => {
+                    stateValues[c.prop] = c.options[0];
+                });
+                gameState.tempUserAnswer = stateValues;
+
+                const layout = document.createElement('div');
+                layout.className = "grid grid-cols-1 md:grid-cols-2 gap-4";
+
+                // Panel Kontrol Properti
+                const controlsCol = document.createElement('div');
+                controlsCol.className = "space-y-3 bg-purple-50 p-4 rounded-2xl border border-purple-200";
+                controlsCol.innerHTML = `<div class="text-xs font-bold text-purple-700 uppercase">🎛️ Atur Properti CSS:</div>`;
+
+                potion.controls.forEach(ctrl => {
+                    const group = document.createElement('div');
+                    group.innerHTML = `<div class="text-xs font-bold text-purple-900 mb-1">${ctrl.label}:</div>`;
+                    const btnRow = document.createElement('div');
+                    btnRow.className = "flex flex-wrap gap-1.5";
+
+                    ctrl.options.forEach((optVal, i) => {
+                        const b = document.createElement('button');
+                        b.type = 'button';
+                        b.className = `designer-btn-${ctrl.prop} font-code text-xs px-3 py-1.5 rounded-xl border font-semibold cursor-pointer transition-all ${
+                            i === 0 ? 'bg-pink-500 text-white border-pink-600' : 'bg-white text-purple-800 border-purple-300 hover:bg-pink-100'
+                        }`;
+                        b.innerText = optVal;
+                        b.onclick = () => {
+                            playSound('click');
+                            document.querySelectorAll(`.designer-btn-${ctrl.prop}`).forEach(btn => {
+                                btn.className = `designer-btn-${ctrl.prop} font-code text-xs px-3 py-1.5 rounded-xl border font-semibold cursor-pointer transition-all bg-white text-purple-800 border-purple-300 hover:bg-pink-100`;
+                            });
+                            b.className = `designer-btn-${ctrl.prop} font-code text-xs px-3 py-1.5 rounded-xl border font-semibold cursor-pointer transition-all bg-pink-500 text-white border-pink-600`;
+                            gameState.tempUserAnswer[ctrl.prop] = optVal;
+                            updateDesignerPreview();
+                        };
+                        btnRow.appendChild(b);
+                    });
+
+                    group.appendChild(btnRow);
+                    controlsCol.appendChild(group);
+                });
+
+                // Panel Target vs Hasil Pemain
+                const previewCol = document.createElement('div');
+                previewCol.className = "space-y-3";
+                previewCol.innerHTML = `
+                    <div class="bg-white border-2 border-purple-200 rounded-2xl p-3 text-center">
+                        <div class="text-[11px] font-bold text-purple-500 uppercase mb-2">🎯 Target Tampilan</div>
+                        <div style="${potion.targetBoxStyle}">Ramuan Ajaib</div>
+                    </div>
+                    <div class="bg-pink-50/70 border-2 border-pink-300 rounded-2xl p-3 text-center">
+                        <div class="text-[11px] font-bold text-pink-600 uppercase mb-2">🧪 Hasil Racikanmu</div>
+                        <div id="designer-user-box" style="${potion.baseStyle}">Ramuan Ajaib</div>
+                    </div>
+                `;
+
+                layout.appendChild(controlsCol);
+                layout.appendChild(previewCol);
+                body.appendChild(layout);
+
+                function updateDesignerPreview() {
+                    const el = document.getElementById('designer-user-box');
+                    if (!el) return;
+                    el.setAttribute('style', potion.baseStyle);
+                    Object.keys(gameState.tempUserAnswer).forEach(k => {
+                        el.style[k] = gameState.tempUserAnswer[k];
+                    });
+                }
+                setTimeout(updateDesignerPreview, 20);
+            }
+
+            document.getElementById('challenge-modal').classList.remove('hidden');
+        }
+
+        function closeChallengeModal() {
+            playSound('click');
+            document.getElementById('challenge-modal').classList.add('hidden');
+        }
+
+        function checkCurrentChallenge() {
+            const potion = gameState.activePotion;
+            if (!potion) return;
+
+            const feedback = document.getElementById('challenge-feedback');
+            let isCorrect = false;
+            let message = "";
+
+            if (potion.type === 'choice-match' || potion.type === 'visual-match') {
+                if (gameState.tempUserAnswer === null) {
+                    showChallengeFeedback(false, "Pilih salah satu opsi jawaban terlebih dahulu!");
+                    return;
+                }
+                const chosen = potion.options[gameState.tempUserAnswer];
+                isCorrect = chosen.correct;
+                message = chosen.feedback || (isCorrect ? "Cocok! Tampilan CSS sesuai dengan kode yang dipilih!" : "Belum cocok dengan target visual. Coba perhatikan kembali!");
+
+            } else if (potion.type === 'code-builder') {
+                if (!gameState.tempUserAnswer) {
+                    showChallengeFeedback(false, "Klik salah satu potongan kode untuk melengkapi mantra!");
+                    return;
+                }
+                isCorrect = gameState.tempUserAnswer === potion.answer;
+                message = isCorrect
+                    ? `Hebat! Potongan "${potion.answer}" melengkapi sintaks CSS dengan sempurna.`
+                    : `Kurang tepat. Coba pilih potongan kode lain dan perhatikan pratinjaunya!`;
+
+            } else if (potion.type === 'debug-editor') {
+                isCorrect = potion.validateFn(gameState.tempUserAnswer || "");
+                message = isCorrect
+                    ? "Kode CSS berhasil diperbaiki dan berfungsi normal!"
+                    : "Masih ada kesalahan pada kode CSS. Periksa petunjuk di bawah editor!";
+
+            } else if (potion.type === 'interactive-designer') {
+                isCorrect = potion.controls.every(ctrl => gameState.tempUserAnswer[ctrl.prop] === ctrl.target);
+                message = isCorrect
+                    ? "Luar biasa! Hasil racikanmu 100% identik dengan Target Tampilan!"
+                    : "Ukuran atau gaya belum sama persis dengan Target Tampilan di atas. Sesuaikan kembali!";
+            }
+
+            if (isCorrect) {
+                playSound('success');
+                const alreadySolved = !!gameState.solvedPotions[potion.id];
+                if (!alreadySolved) {
+                    gameState.solvedPotions[potion.id] = true;
+                    gameState.score += 100;
+                }
+                showChallengeFeedback(true, `🎉 Berhasil! Kamu mendapatkan bahan: <strong>${potion.ingredient}</strong> (+100 Skor)!`);
+                renderLab();
+
+                setTimeout(() => {
+                    document.getElementById('challenge-modal').classList.add('hidden');
+                }, 1300);
+            } else {
+                playSound('error');
+                showChallengeFeedback(false, `❌ ${message}`);
+            }
+        }
+
+        function showChallengeFeedback(success, htmlMsg) {
+            const fb = document.getElementById('challenge-feedback');
+            fb.classList.remove('hidden', 'bg-green-100', 'text-green-800', 'border-green-300', 'bg-red-100', 'text-red-800', 'border-red-300');
+            if (success) {
+                fb.classList.add('bg-green-100', 'text-green-800', 'border', 'border-green-300');
+            } else {
+                fb.classList.add('bg-red-100', 'text-red-800', 'border', 'border-red-300');
+            }
+            fb.innerHTML = htmlMsg;
+        }
+
+        /* =========================================================
+           7. PERTANYAAN AKHIR LEVEL (WAJIB BENAR UNTUK LANJUT)
+           ========================================================= */
+        function openLevelQuiz() {
+            playSound('click');
+            const level = levelsData[gameState.currentLevelIndex];
+            gameState.selectedQuizOption = null;
+            gameState.quizPassed = false;
+
+            document.getElementById('quiz-level-heading').innerText = `Ujian Akhir ${level.title}`;
+            document.getElementById('quiz-question-text').innerText = level.quiz.question;
+
+            const fb = document.getElementById('quiz-feedback');
+            fb.classList.add('hidden');
+
+            document.getElementById('quiz-submit-btn').classList.remove('hidden');
+            document.getElementById('quiz-retry-btn').classList.add('hidden');
+            document.getElementById('quiz-next-btn').classList.add('hidden');
+
+            const optionsList = document.getElementById('quiz-options-list');
+            optionsList.innerHTML = '';
+
+            level.quiz.options.forEach((optText, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = "quiz-opt-item w-full text-left p-3.5 rounded-2xl border-2 border-purple-200 hover:border-pink-400 bg-white transition-all flex items-start gap-3 cursor-pointer";
+                btn.innerHTML = `
+                    <span class="w-7 h-7 rounded-full bg-purple-100 text-purple-800 font-bold text-xs flex items-center justify-center shrink-0">${String.fromCharCode(65 + idx)}</span>
+                    <span class="text-sm font-medium text-purple-950">${optText}</span>
+                `;
+                btn.onclick = () => {
+                    if (gameState.quizPassed) return;
+                    playSound('click');
+                    document.querySelectorAll('.quiz-opt-item').forEach(el => {
+                        el.classList.remove('border-pink-500', 'bg-pink-50', 'ring-2', 'ring-pink-300');
+                    });
+                    btn.classList.add('border-pink-500', 'bg-pink-50', 'ring-2', 'ring-pink-300');
+                    gameState.selectedQuizOption = idx;
+                };
+                optionsList.appendChild(btn);
+            });
+
+            document.getElementById('quiz-modal').classList.remove('hidden');
+        }
+
+        function closeQuizModal() {
+            playSound('click');
+            document.getElementById('quiz-modal').classList.add('hidden');
+        }
+
+        function submitLevelQuiz() {
+            const level = levelsData[gameState.currentLevelIndex];
+            const fb = document.getElementById('quiz-feedback');
+
+            if (gameState.selectedQuizOption === null) {
+                playSound('error');
+                fb.className = "mt-4 p-4 rounded-2xl text-sm font-medium bg-amber-100 text-amber-900 border border-amber-300";
+                fb.innerText = "⚠️ Silakan pilih salah satu jawaban terlebih dahulu!";
+                fb.classList.remove('hidden');
+                return;
+            }
+
+            if (gameState.selectedQuizOption === level.quiz.correctIndex) {
+                // Jawaban BENAR
+                playSound('levelup');
+                gameState.quizPassed = true;
+                gameState.score += 150;
+                if (gameState.unlockedLevel <= gameState.currentLevelIndex) {
+                    gameState.unlockedLevel = gameState.currentLevelIndex + 1;
+                }
+                renderLab();
+
+                fb.className = "mt-4 p-4 rounded-2xl text-sm font-medium bg-green-100 text-green-900 border-2 border-green-400";
+                fb.innerHTML = `
+                    <div class="font-bold text-base mb-1">🌟 Jawaban Benar! (+150 Skor)</div>
+                    <p>${level.quiz.explanation}</p>
+                `;
+                fb.classList.remove('hidden');
+
+                document.getElementById('quiz-submit-btn').classList.add('hidden');
+                document.getElementById('quiz-retry-btn').classList.add('hidden');
+
+                const nextBtn = document.getElementById('quiz-next-btn');
+                nextBtn.classList.remove('hidden');
+                if (gameState.currentLevelIndex === levelsData.length - 1) {
+                    nextBtn.innerText = "🏆 Selesaikan Laboratorium!";
+                } else {
+                    nextBtn.innerText = `Lanjutkan ke Level ${gameState.currentLevelIndex + 2} ➔`;
+                }
+            } else {
+                // Jawaban SALAH -> Wajib coba kembali
+                playSound('error');
+                fb.className = "mt-4 p-4 rounded-2xl text-sm font-medium bg-red-100 text-red-900 border-2 border-red-300";
+                fb.innerHTML = `
+                    <div class="font-bold mb-1">❌ Jawaban Belum Tepat!</div>
+                    <p>Kuali ajaib belum bereaksi. Kamu wajib menjawab dengan benar untuk membuka level berikutnya. Silakan coba kembali!</p>
+                `;
+                fb.classList.remove('hidden');
+
+                document.getElementById('quiz-submit-btn').classList.add('hidden');
+                document.getElementById('quiz-retry-btn').classList.remove('hidden');
+            }
+        }
+
+        function resetQuizSelection() {
+            playSound('click');
+            gameState.selectedQuizOption = null;
+            document.querySelectorAll('.quiz-opt-item').forEach(el => {
+                el.classList.remove('border-pink-500', 'bg-pink-50', 'ring-2', 'ring-pink-300');
+            });
+            document.getElementById('quiz-feedback').classList.add('hidden');
+            document.getElementById('quiz-retry-btn').classList.add('hidden');
+            document.getElementById('quiz-submit-btn').classList.remove('hidden');
+        }
+
+        function proceedAfterQuiz() {
+            playSound('click');
+            document.getElementById('quiz-modal').classList.add('hidden');
+
+            if (gameState.currentLevelIndex < levelsData.length - 1) {
+                gameState.currentLevelIndex++;
+                renderLab();
+            } else {
+                // Tamat seluruh 5 level
+                playSound('levelup');
+                document.getElementById('final-score-value').innerText = gameState.score;
+                document.getElementById('victory-modal').classList.remove('hidden');
+            }
+        }
+
+        /* =========================================================
+           8. BUKU MANTRA (PETUNJUK & MATERI) + ULANGI LEVEL
+           ========================================================= */
+        function openGuideModal(defaultTab = 'cara-main') {
+            playSound('click');
+            switchGuideTab(defaultTab);
+            document.getElementById('guide-modal').classList.remove('hidden');
+        }
+
+        function closeGuideModal() {
+            playSound('click');
+            document.getElementById('guide-modal').classList.add('hidden');
+        }
+
+        function switchGuideTab(tabKey) {
+            playSound('click');
+            document.querySelectorAll('.guide-tab').forEach(btn => {
+                if (btn.dataset.tab === tabKey) {
+                    btn.className = "guide-tab px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-purple-600 text-white cursor-pointer shadow";
+                } else {
+                    btn.className = "guide-tab px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-white text-purple-800 border border-purple-200 hover:bg-pink-50 cursor-pointer";
+                }
+            });
+            document.getElementById('guide-content').innerHTML = guideData[tabKey] || guideData['cara-main'];
+        }
+
+        function confirmRestartLevel() {
+            playSound('click');
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            playSound('click');
+            document.getElementById('confirm-modal').classList.add('hidden');
+        }
+
+        function executeRestartLevel() {
+            playSound('click');
+            const level = levelsData[gameState.currentLevelIndex];
+            level.potions.forEach(p => {
+                if (gameState.solvedPotions[p.id]) {
+                    delete gameState.solvedPotions[p.id];
+                    gameState.score = Math.max(0, gameState.score - 100);
+                }
+            });
+            closeConfirmModal();
+            renderLab();
+        }
+
+        function restartWholeGame() {
+            playSound('success');
+            gameState = {
+                currentLevelIndex: 0,
+                unlockedLevel: 0,
+                score: 0,
+                solvedPotions: {},
+                activePotion: null,
+                tempUserAnswer: null,
+                selectedQuizOption: null,
+                quizPassed: false
+            };
+            document.getElementById('victory-modal').classList.add('hidden');
+            renderLab();
+        }
+
+        // Jalankan saat halaman dimuat
+        window.onload = function() {
+            createBackgroundDecorations();
+        };
+    </script>
+</body>
+</html>
